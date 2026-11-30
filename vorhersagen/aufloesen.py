@@ -177,6 +177,32 @@ def sieg(match_id, team):
         return (1 if gewonnen else 0), f"{t1} {a}:{b} {t2}"
     return pruefen
 
+def meteo_tage(spalte, von, bis):
+    """Tageswerte Zürich-Fluntern (SMA) für die Tage von..bis (ISO); None, wenn einer fehlt."""
+    text = holen("https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/sma/ogd-smn_sma_d_recent.csv").decode("latin-1")
+    werte = {}
+    for z in csv.DictReader(io.StringIO(text), delimiter=";"):
+        d = datetime.datetime.strptime(z["reference_timestamp"][:10], "%d.%m.%Y").date().isoformat()
+        if von <= d <= bis and z[spalte].strip():
+            werte[d] = float(z[spalte])
+    tage = (datetime.date.fromisoformat(bis) - datetime.date.fromisoformat(von)).days + 1
+    return list(werte.values()) if len(werte) == tage else None
+
+
+def p17():
+    w = meteo_tage("tre200dn", "2026-12-01", "2026-12-07")
+    if w is None:
+        return "offen", "noch nicht alle 7 Tage da"
+    n = sum(v < 0 for v in w)
+    return (1 if n >= 3 else 0), f"{n} Frosttage, Minima {w}"
+
+
+def p18():
+    w = meteo_tage("rre150d0", "2026-12-01", "2026-12-07")
+    if w is None:
+        return "offen", "noch nicht alle 7 Tage da"
+    return (1 if sum(w) < 10 else 0), f"{sum(w):.1f} mm"
+
 
 PRUEFUNGEN = {
     "1": p1, "2": eurchf(0.93), "3": eurchf(0.91), "4": p4, "5": p5,
@@ -184,6 +210,7 @@ PRUEFUNGEN = {
     "8": p8, "9": p9, "10": p10, "11": p11,
     "12": p12, "13": p13, "14": sieg(83251, "FC Bayern München"),
     "15": sieg(83246, "Borussia Dortmund"), "16": sieg(83253, "Borussia Mönchengladbach"),
+    "17": p17, "18": p18,
 }
 
 with open(pathlib.Path(__file__).with_name("vorhersagen.csv"), encoding="utf-8") as f:

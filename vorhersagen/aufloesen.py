@@ -221,13 +221,24 @@ def p20():
     return (1 if kurs > 55000 else 0), f"{kurs:.0f} USD"
 
 
+# Ab Lauf 21 (1.12.2026).
+
+def p21():
+    url = "https://www.python.org/api/v2/downloads/release/?is_published=true"
+    treffer = [r for r in json.loads(holen(url)) if r["name"] == "Python 3.16.0a3"]
+    if treffer:
+        d = treffer[0]["release_date"][:10]  # UTC
+        return (1 if d <= "2026-12-16" else 0), f"3.16.0a3 am {d}"
+    return ("offen" if HEUTE <= "2026-12-16" else 0), "kein Release 3.16.0a3"
+
+
 PRUEFUNGEN = {
     "1": p1, "2": eurchf(0.93), "3": eurchf(0.91), "4": p4, "5": p5,
     "6": meteo("tre200m0", lambda v: v > 2.0), "7": meteo("rre150m0", lambda v: v >= 50),
     "8": p8, "9": p9, "10": p10, "11": p11,
     "12": p12, "13": p13, "14": sieg(83251, "FC Bayern München"),
     "15": sieg(83246, "Borussia Dortmund"), "16": sieg(83253, "Borussia Mönchengladbach"),
-    "17": p17, "18": p18, "19": p19, "20": p20,
+    "17": p17, "18": p18, "19": p19, "20": p20, "21": p21,
 }
 
 with open(pathlib.Path(__file__).with_name("vorhersagen.csv"), encoding="utf-8") as f:

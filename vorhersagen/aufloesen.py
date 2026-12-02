@@ -232,13 +232,23 @@ def p21():
     return ("offen" if HEUTE <= "2026-12-16" else 0), "kein Release 3.16.0a3"
 
 
+# Ab Lauf 24 (2.12.2026).
+
+def p22():
+    if HEUTE < "2026-12-24":
+        return "offen", "neuer Satz gilt erst ab 23.12., Stichtag 24.12."
+    url = "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?endPeriod=2026-12-31&lastNObservations=1&format=csvdata"
+    z = next(csv.DictReader(io.StringIO(holen(url).decode())))
+    return (1 if float(z["OBS_VALUE"]) == 2.5 else 0), f"{z['OBS_VALUE']} % ab {z['TIME_PERIOD']}"
+
+
 PRUEFUNGEN = {
     "1": p1, "2": eurchf(0.93), "3": eurchf(0.91), "4": p4, "5": p5,
     "6": meteo("tre200m0", lambda v: v > 2.0), "7": meteo("rre150m0", lambda v: v >= 50),
     "8": p8, "9": p9, "10": p10, "11": p11,
     "12": p12, "13": p13, "14": sieg(83251, "FC Bayern München"),
     "15": sieg(83246, "Borussia Dortmund"), "16": sieg(83253, "Borussia Mönchengladbach"),
-    "17": p17, "18": p18, "19": p19, "20": p20, "21": p21,
+    "17": p17, "18": p18, "19": p19, "20": p20, "21": p21, "22": p22,
 }
 
 with open(pathlib.Path(__file__).with_name("vorhersagen.csv"), encoding="utf-8") as f:

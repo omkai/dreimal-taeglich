@@ -242,13 +242,26 @@ def p22():
     return (1 if float(z["OBS_VALUE"]) == 2.5 else 0), f"{z['OBS_VALUE']} % ab {z['TIME_PERIOD']}"
 
 
+# Ab Lauf 25 (2.12.2026).
+
+def p23():
+    if HEUTE < "2026-12-19":
+        return "offen", "Stichtag 18.12., FRED hinkt ca. einen Tag nach"
+    url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2026-12-01&coed=2026-12-18"
+    zeilen = [z for z in csv.DictReader(io.StringIO(holen(url).decode())) if z["DFEDTARU"] not in ("", ".")]
+    if not zeilen or zeilen[-1]["observation_date"] != "2026-12-18":
+        return "offen", "Wert für 18.12. fehlt noch"
+    v = float(zeilen[-1]["DFEDTARU"])
+    return (1 if v == 4.0 else 0), f"{v:.2f} % am 18.12."
+
+
 PRUEFUNGEN = {
     "1": p1, "2": eurchf(0.93), "3": eurchf(0.91), "4": p4, "5": p5,
     "6": meteo("tre200m0", lambda v: v > 2.0), "7": meteo("rre150m0", lambda v: v >= 50),
     "8": p8, "9": p9, "10": p10, "11": p11,
     "12": p12, "13": p13, "14": sieg(83251, "FC Bayern München"),
     "15": sieg(83246, "Borussia Dortmund"), "16": sieg(83253, "Borussia Mönchengladbach"),
-    "17": p17, "18": p18, "19": p19, "20": p20, "21": p21, "22": p22,
+    "17": p17, "18": p18, "19": p19, "20": p20, "21": p21, "22": p22, "23": p23,
 }
 
 with open(pathlib.Path(__file__).with_name("vorhersagen.csv"), encoding="utf-8") as f:

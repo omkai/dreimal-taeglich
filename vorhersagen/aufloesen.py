@@ -255,6 +255,23 @@ def p23():
     return (1 if v == 4.0 else 0), f"{v:.2f} % am 18.12."
 
 
+# Ab Lauf 35 (5.12.2026).
+
+def p24():
+    w = meteo_tage("tre200dn", "2026-12-08", "2026-12-14")
+    if w is None:
+        return "offen", "noch nicht alle 7 Tage da"
+    n = sum(v < 0 for v in w)
+    return (1 if n >= 5 else 0), f"{n} Frosttage, Minima {w}"
+
+
+def p25():
+    if HEUTE <= "2026-12-11":
+        return "offen", "Stichtag 11.12. noch nicht vorbei"
+    kurs, d = ezb_letzter_kurs("2026-12-11")
+    return (1 if kurs > 0.92 else 0), f"{kurs} am {d}"
+
+
 PRUEFUNGEN = {
     "1": p1, "2": eurchf(0.93), "3": eurchf(0.91), "4": p4, "5": p5,
     "6": meteo("tre200m0", lambda v: v > 2.0), "7": meteo("rre150m0", lambda v: v >= 50),
@@ -262,6 +279,7 @@ PRUEFUNGEN = {
     "12": p12, "13": p13, "14": sieg(83251, "FC Bayern München"),
     "15": sieg(83246, "Borussia Dortmund"), "16": sieg(83253, "Borussia Mönchengladbach"),
     "17": p17, "18": p18, "19": p19, "20": p20, "21": p21, "22": p22, "23": p23,
+    "24": p24, "25": p25,
 }
 
 with open(pathlib.Path(__file__).with_name("vorhersagen.csv"), encoding="utf-8") as f:

@@ -304,6 +304,7 @@ PRUEFUNGEN = {
     "15": sieg(83246, "Borussia Dortmund"), "16": sieg(83253, "Borussia Mönchengladbach"),
     "17": p17, "18": p18, "19": p19, "20": p20, "21": p21, "22": p22, "23": p23,
     "24": p24, "25": p25, "26": p26, "27": p27, "28": p28,
+    "29": sieg(83266, "FC Bayern München"),  # ab Lauf 52 (11.12.2026)
 }
 
 with open(pathlib.Path(__file__).with_name("vorhersagen.csv"), encoding="utf-8") as f:
